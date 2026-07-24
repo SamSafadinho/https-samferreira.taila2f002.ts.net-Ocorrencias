@@ -1,0 +1,37 @@
+@model HistoryPageViewModel
+@{
+    ViewData["Title"] = "Consulta ao histórico";
+    var totalPages = Math.Max(1, (int)Math.Ceiling(Model.Total / (double)Model.PageSize));
+}
+
+<section class="page-heading compact history-heading">
+    <div><span class="eyebrow">BANCO DE ATENDIMENTOS</span><h1>Consulta ao Histórico do COPOM Mulher</h1><p>Pesquisa protegida em todas as ocorrências revertidas e não revertidas.</p></div>
+    <a class="btn btn-ghost" asp-controller="Ocorrencias" asp-action="Index">← Monitoramento</a>
+</section>
+
+<section class="history-search panel">
+    <form method="get">
+        <div class="history-search-box"><span aria-hidden="true">⌕</span><input name="search" value="@Model.Search" aria-label="Pesquisar histórico" placeholder="Nome, ocorrência/CAD, histórico, telefone, CPF, RA, agressor ou qualquer campo"></div>
+        <select name="resultado" aria-label="Filtrar por resultado"><option value="">Revertidas e não revertidas</option><option value="REVERTIDA" selected="@(Model.Resultado == "REVERTIDA")">REVERTIDA</option><option value="NÃO REVERTIDA" selected="@(Model.Resultado == "NÃO REVERTIDA")">NÃO REVERTIDA</option></select>
+        <button class="btn btn-secondary" type="submit">Pesquisar</button>
+        @if (Model.Search.Length > 0 || Model.Resultado.Length > 0) { <a class="btn btn-ghost" asp-action="Index">Limpar</a> }
+    </form>
+    <div class="history-count"><strong>@Model.Total.ToString("N0")</strong> atendimento(s) encontrado(s). Os dados pessoais são exibidos somente para usuários autenticados.</div>
+</section>
+
+<section class="panel history-panel">
+    @if (Model.Items.Count == 0)
+    {
+        <div class="history-empty"><span>⌕</span><h2>Nenhum atendimento encontrado</h2><p>Altere os termos ou remova os filtros para pesquisar novamente.</p></div>
+    }
+    else
+    {
+        <div class="table-responsive history-table-wrap"><table class="data-table history-table"><thead><tr><th>Resultado</th><th>Data/Hora</th><th>Nome da vítima</th><th>Telefone</th><th>Data/Hora ocorrência</th><th>Agressor</th><th>Ocorrência/CAD</th><th>Histórico da ocorrência</th><th>Comandante/Viatura</th><th>Desfecho</th><th>Responsável</th><th>Parentesco</th><th>Região Administrativa</th><th>Tipo de agressão</th><th>Registrou BO</th><th>Ação</th></tr></thead><tbody>
+        @foreach (var item in Model.Items)
+        {
+            <tr><td><span class="status-badge @item.Resultado.ToLowerInvariant().Replace(" ", "-")">@item.Resultado</span></td><td>@item.Carimbo</td><td><strong>@item.NomeVitima</strong></td><td>@item.TelefoneVitima</td><td>@item.DataHoraOcorrencia</td><td>@item.NomeAgressor</td><td><strong>@item.NumeroOcorrencia</strong></td><td class="history-text">@item.Historico</td><td>@item.ComandanteViatura</td><td>@item.Desfecho</td><td>@item.Responsavel</td><td>@item.Parentesco</td><td>@item.Regiao</td><td>@item.TipoAgressao</td><td>@item.RegistroBo</td><td><a class="table-action" asp-controller="Ocorrencias" asp-action="Resultado" asp-route-id="@item.OccurrenceId" asp-route-resultado="@item.Resultado">Abrir</a></td></tr>
+        }
+        </tbody></table></div>
+        <nav class="pagination-bar" aria-label="Paginação"><a class="btn btn-ghost @(Model.Page <= 1 ? "disabled" : "")" asp-action="Index" asp-route-search="@Model.Search" asp-route-resultado="@Model.Resultado" asp-route-page="@(Model.Page-1)" asp-route-pageSize="@Model.PageSize">← Anterior</a><span>@Model.Page / @totalPages</span><a class="btn btn-ghost @(Model.Page >= totalPages ? "disabled" : "")" asp-action="Index" asp-route-search="@Model.Search" asp-route-resultado="@Model.Resultado" asp-route-page="@(Model.Page+1)" asp-route-pageSize="@Model.PageSize">Próxima →</a></nav>
+    }
+</section>

@@ -1,0 +1,274 @@
+@model OccurrencePageViewModel
+@{
+    ViewData["Title"] = "Planilha operacional";
+    var totalPages = Math.Max(1, (int)Math.Ceiling(Model.Total / (double)Model.PageSize));
+    var rowBase = ((Model.Page - 1) * Model.PageSize) + 1;
+    var excelColumns = new[]
+    {
+        "A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W"
+    };
+    var canOperate = User.IsInRole("Admin") || User.IsInRole("Administrador") ||
+                     User.IsInRole("Supervisor") || User.IsInRole("Operador");
+    var canFinalize = User.IsInRole("Admin") || User.IsInRole("Administrador") ||
+                      User.IsInRole("Supervisor");
+}
+
+<section class="page-heading compact spreadsheet-heading">
+    <div>
+        <span class="eyebrow">PLANILHA OPERACIONAL</span>
+        <h1>📋 COPOM Mulher — Tabela estilo Excel</h1>
+        <p>Registro, acompanhamento, intervenção e fechamento das ocorrências em uma única grade.</p>
+    </div>
+    <div class="heading-actions">
+        <a class="btn btn-ghost" asp-controller="Historico" asp-action="Index">⌕ Consultar histórico</a>
+        @if (canFinalize)
+        {
+            <details class="report-menu">
+                <summary class="btn btn-secondary">✓ Finalizar relatório</summary>
+                <form asp-controller="Relatorios" asp-action="Finalizar" method="post">
+                    <strong>Fechamento do turno</strong>
+                    <p>As concluídas serão arquivadas; pendências permanecerão no monitoramento.</p>
+                    <label for="reportTeam">Equipe responsável</label>
+                    <select id="reportTeam" name="Equipe" required>
+                        <option value="">Selecione...</option>
+                        @foreach (var team in FormCatalogs.Equipes)
+                        {
+                            <option value="@team.Key">Equipe @team.Key — @team.Value</option>
+                        }
+                    </select>
+                    <label for="reportChanges">Alterações do serviço</label>
+                    <textarea id="reportChanges" name="AlteracoesServico" rows="3" placeholder="Informe alterações relevantes (opcional)"></textarea>
+                    <button class="btn btn-primary" type="submit">Gerar e finalizar relatório</button>
+                </form>
+            </details>
+        }
+        @if (canOperate)
+        {
+            <a class="btn btn-primary" asp-action="Nova">＋ Nova linha / ocorrência</a>
+        }
+    </div>
+</section>
+
+<section class="panel excel-toolbar-panel">
+    <form method="get" class="excel-toolbar">
+        <div class="excel-file-label">
+            <span class="excel-icon">X</span><strong>COPOM MULHER</strong><small>Modo tabela</small>
+        </div>
+        <div class="search-box excel-search">
+            <span>⌕</span>
+            <input name="search" value="@Model.Search" placeholder="Pesquisar em toda a planilha" aria-label="Pesquisar ocorrências" />
+        </div>
+        <select name="status" aria-label="Filtrar por status">
+            <option value="">Todos os status</option>
+            @foreach (var option in new[] { "PENDENTE", "EM ANDAMENTO", "CONCLUÍDA", "HISTÓRICO IMPORTADO" })
+            {
+                <option value="@option" selected="@(Model.Status == option)">@option</option>
+            }
+            @foreach (var intervention in FormCatalogs.Intervencoes)
+            {
+                <option value="@intervention.Key" selected="@(Model.Status == intervention.Key)">Intervenção: @intervention.Value</option>
+            }
+        </select>
+        <label class="page-size-control">
+            Linhas
+            <select name="pageSize">
+                @foreach (var size in new[] { 25, 50, 100 })
+                {
+                    <option value="@size" selected="@(Model.PageSize == size)">@size</option>
+                }
+            </select>
+        </label>
+        <button class="btn btn-secondary" type="submit">Aplicar</button>
+        @if (!string.IsNullOrEmpty(Model.Search) || !string.IsNullOrEmpty(Model.Status))
+        {
+            <a class="btn btn-ghost" asp-action="Index" asp-route-pageSize="@Model.PageSize">Limpar</a>
+        }
+    </form>
+    <div class="excel-legend">
+        <span><i class="legend-box recent"></i>Até 2 horas</span>
+        <span><i class="legend-box warning"></i>2 a 4 horas</span>
+        <span><i class="legend-box critical"></i>Mais de 4 horas</span>
+        @if (canOperate)
+        {
+            <span class="excel-help">Dê duplo clique em uma linha para editar.</span>
+        }
+    </div>
+</section>
+
+<section class="panel spreadsheet-panel">
+    <div class="spreadsheet-info-bar">
+        <div><strong>@Model.Total.ToString("N0") registros</strong> · Página @Model.Page de @totalPages</div>
+        <div class="sheet-tab active">COPOM MULHER</div>
+    </div>
+
+    <div class="excel-grid-wrapper" id="excelGrid">
+        <table class="excel-grid" aria-label="Planilha operacional COPOM Mulher">
+            <colgroup>
+                <col class="row-number-col" />
+                @foreach (var letter in excelColumns)
+                {
+                    <col class="col-@letter.ToLowerInvariant()" />
+                }
+            </colgroup>
+            <thead>
+                <tr class="excel-letters">
+                    <th class="excel-corner"></th>
+                    @foreach (var letter in excelColumns)
+                    {
+                        <th>@letter</th>
+                    }
+                </tr>
+                <tr class="excel-field-headers">
+                    <th class="row-number-header">#</th>
+                    <th>Acionamentos</th>
+                    <th>Forma da violência</th>
+                    <th>Nº da ocorrência</th>
+                    <th>Data</th>
+                    <th>Hora</th>
+                    <th>BPM</th>
+                    <th>Mesa</th>
+                    <th>Cidade</th>
+                    <th>Viatura e comandante</th>
+                    <th>Origem / encaminhamento</th>
+                    <th>Intervenção</th>
+                    <th>Status da intervenção</th>
+                    <th>Formalização</th>
+                    <th>Data/hora intervenção</th>
+                    <th>Responsável intervenção</th>
+                    <th>Observação intervenção</th>
+                    <th>Ocorrência duplicada 1</th>
+                    <th>Ocorrência duplicada 2</th>
+                    <th>Observação</th>
+                    <th>Equipe pendente</th>
+                    <th>Carimbo / fechamento</th>
+                    <th>Status operacional</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+            @for (var index = 0; index < Model.Items.Count; index++)
+            {
+                var item = Model.Items[index];
+                var isPending = item.Status is "PENDENTE" or "EM ANDAMENTO";
+                var occurrenceDate = DateTime.TryParse($"{item.DataOcorrencia} {item.HoraOcorrencia}",
+                    out var parsedDate) ? parsedDate : DateTime.Now;
+                var elapsedMinutes = (DateTime.Now - occurrenceDate).TotalMinutes;
+                var ageClass = isPending
+                    ? elapsedMinutes >= 240 ? "monitor-critical"
+                    : elapsedMinutes >= 120 ? "monitor-warning"
+                    : "monitor-recent"
+                    : "";
+                var interventionLabel = FormCatalogs.Intervencoes.GetValueOrDefault(
+                    item.InterventionCode, "Selecionar intervenção...");
+                var editUrl = canOperate ? Url.Action("Editar", new { id = item.Id }) : "";
+
+                <tr class="@ageClass excel-data-row" data-edit-url="@editUrl">
+                    <th class="excel-row-number">@(rowBase + index)</th>
+                    <td class="excel-cell source-cell"><span class="source-pill">@item.Acionamento</span></td>
+                    <td class="excel-cell wrap-cell">@item.FormaViolencia</td>
+                    <td class="excel-cell occurrence-cell"><strong>@item.NumeroOcorrencia</strong></td>
+                    <td class="excel-cell center-cell">@item.DataOcorrencia</td>
+                    <td class="excel-cell center-cell">@item.HoraOcorrencia</td>
+                    <td class="excel-cell center-cell">@item.Bpm</td>
+                    <td class="excel-cell center-cell">@item.Mesa</td>
+                    <td class="excel-cell">@item.Cidade</td>
+                    <td class="excel-cell wrap-cell">@item.ViaturaComandante</td>
+                    <td class="excel-cell wrap-cell">@item.OrigemEncaminhamento</td>
+                    <td class="excel-cell intervention-cell">
+                        @if (canOperate && item.InterventionStatus != "CONCLUÍDA")
+                        {
+                            <form asp-action="IniciarIntervencao" method="post" class="intervention-start-form">
+                                <input type="hidden" name="OccurrenceId" value="@item.Id" />
+                                <select name="InterventionCode" class="intervention-picker" aria-label="Intervenção da ocorrência @item.NumeroOcorrencia">
+                                    <option value="">Selecionar...</option>
+                                    @foreach (var option in FormCatalogs.Intervencoes)
+                                    {
+                                        <option value="@option.Key" selected="@(item.InterventionCode == option.Key)">@option.Value</option>
+                                    }
+                                </select>
+                            </form>
+                        }
+                        else
+                        {
+                            <strong>@interventionLabel</strong>
+                        }
+                        @if (canOperate && item.InterventionFormStatus == "PENDENTE" &&
+                            !string.IsNullOrWhiteSpace(item.InterventionCode))
+                        {
+                            if (item.InterventionCode == "AVER_COPOM")
+                            {
+                                <a class="table-action warning" asp-action="Averiguado" asp-route-id="@item.Id">Continuar</a>
+                            }
+                            else
+                            {
+                                <a class="table-action warning" asp-action="Resultado" asp-route-id="@item.Id"
+                                   asp-route-codigo="@item.InterventionCode">Continuar</a>
+                            }
+                        }
+                    </td>
+                    <td class="excel-cell center-cell">
+                        <span class="form-status @(item.InterventionStatus == "CONCLUÍDA" ? "done" :
+                              string.IsNullOrWhiteSpace(item.InterventionStatus) ? "none" : "pending")">
+                            @(string.IsNullOrWhiteSpace(item.InterventionStatus) ? "—" : item.InterventionStatus)
+                        </span>
+                    </td>
+                    <td class="excel-cell center-cell">
+                        <span class="form-status @(item.InterventionFormStatus == "SIM" ? "done" :
+                              item.InterventionFormStatus == "PENDENTE" ? "pending" : "none")">
+                            @(string.IsNullOrWhiteSpace(item.InterventionFormStatus) ? "—" : item.InterventionFormStatus)
+                        </span>
+                    </td>
+                    <td class="excel-cell wrap-cell">@item.InterventionAt</td>
+                    <td class="excel-cell wrap-cell">@item.InterventionResponsible</td>
+                    <td class="excel-cell wrap-cell">@item.InterventionObservation</td>
+                    <td class="excel-cell wrap-cell">@item.NumeroOcorrenciaDuplicada</td>
+                    <td class="excel-cell wrap-cell">@item.NumeroOcorrenciaDuplicada2</td>
+                    <td class="excel-cell wrap-cell">@item.Observacao</td>
+                    <td class="excel-cell wrap-cell">@item.EquipePendente</td>
+                    <td class="excel-cell wrap-cell">@item.CarimboFechamento</td>
+                    <td class="excel-cell center-cell">
+                        <span class="status-badge @item.Status.ToLowerInvariant().Replace(" ", "-")">@item.Status</span>
+                    </td>
+                    <td class="excel-cell actions-cell">
+                        @if (canOperate)
+                        {
+                            <a class="table-action" asp-action="Editar" asp-route-id="@item.Id">Editar</a>
+                        }
+                        @if (item.InterventionCode is "REV" or "NREV")
+                        {
+                            <a class="table-action history" asp-controller="Historico" asp-action="Index"
+                               asp-route-search="@item.NumeroOcorrencia">Histórico</a>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="excel-status-bar">
+        <nav class="pagination-bar" aria-label="Paginação">
+            <a class="btn btn-ghost @(Model.Page <= 1 ? "disabled" : "")" asp-action="Index"
+               asp-route-search="@Model.Search" asp-route-status="@Model.Status"
+               asp-route-page="@(Model.Page-1)" asp-route-pageSize="@Model.PageSize">← Anterior</a>
+            <span>Página @Model.Page / @totalPages</span>
+            <a class="btn btn-ghost @(Model.Page >= totalPages ? "disabled" : "")" asp-action="Index"
+               asp-route-search="@Model.Search" asp-route-status="@Model.Status"
+               asp-route-page="@(Model.Page+1)" asp-route-pageSize="@Model.PageSize">Próxima →</a>
+        </nav>
+    </div>
+</section>
+
+@section Scripts {
+    @if (canOperate)
+    {
+        <script>
+            document.querySelectorAll('.excel-data-row').forEach(function (row) {
+                row.addEventListener('dblclick', function (event) {
+                    if (event.target.closest('a, button, select, input, form')) return;
+                    if (this.dataset.editUrl) window.location.href = this.dataset.editUrl;
+                });
+            });
+        </script>
+    }
+}

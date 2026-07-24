@@ -1,0 +1,8 @@
+**/bin/
+**/obj/
+.vs/
+src/CopomMulher.Web/App_Data/*.db
+src/CopomMulher.Web/App_Data/*.db-*
+src/CopomMulher.Web/App_Data/imports/
+*.user
+*.suo

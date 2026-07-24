@@ -1,0 +1,17 @@
+@model ChangePasswordViewModel
+@{
+    ViewData["Title"] = "Alterar senha";
+}
+<section class="panel form-card narrow-form">
+    <div class="panel-header">
+        <div><span class="eyebrow">SEGURANÇA</span><h1>Alterar senha</h1></div>
+    </div>
+    <p>Por segurança, a senha inicial deve ser substituída antes de acessar o sistema.</p>
+    <form asp-action="AlterarSenha" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <div class="field"><label asp-for="CurrentPassword"></label><input asp-for="CurrentPassword"><span asp-validation-for="CurrentPassword"></span></div>
+        <div class="field"><label asp-for="NewPassword"></label><input asp-for="NewPassword"><span asp-validation-for="NewPassword"></span></div>
+        <div class="field"><label asp-for="ConfirmPassword"></label><input asp-for="ConfirmPassword"><span asp-validation-for="ConfirmPassword"></span></div>
+        <button class="btn btn-primary" type="submit">Salvar nova senha</button>
+    </form>
+</section>

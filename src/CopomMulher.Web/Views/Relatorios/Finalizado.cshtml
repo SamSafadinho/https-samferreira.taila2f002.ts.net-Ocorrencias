@@ -1,0 +1,18 @@
+@model FinalizedReportViewModel
+@{ ViewData["Title"] = "Relatório finalizado"; }
+
+<section class="page-heading compact report-heading">
+    <div><span class="eyebrow">FECHAMENTO CONCLUÍDO</span><h1>Relatório do turno finalizado</h1><p>Relatório auditável da Equipe @Model.Equipe, no período de @Model.Inicio a @Model.Fim.</p></div>
+    <a class="btn btn-ghost" asp-controller="Ocorrencias" asp-action="Index">← Voltar ao monitoramento</a>
+</section>
+
+<section class="report-success panel"><span>✓</span><div><strong>Fechamento registrado com sucesso</strong><p>As ocorrências concluídas receberam carimbo; as pendentes continuam disponíveis para a próxima equipe.</p></div></section>
+
+<section class="report-kpis"><article><span>Equipe</span><strong>@Model.Equipe</strong><small>@Model.Integrantes</small></article><article><span>Concluídas</span><strong>@Model.Concluidas</strong><small>arquivadas no relatório</small></article><article><span>Pendentes</span><strong>@Model.Pendentes</strong><small>mantidas no monitoramento</small></article><article><span>Volumetria</span><strong>@Model.Volumetria</strong><small>total do fechamento</small></article></section>
+
+<section class="report-layout">
+    <article class="panel report-copy-card"><div class="panel-header"><div><span class="eyebrow">TEXTO PRONTO</span><h2>Relatório para compartilhamento</h2></div><button class="btn btn-whatsapp" type="button" data-copy-report>Copiar relatório</button></div><textarea id="reportText" readonly>@Model.TextoCompleto</textarea><div class="copy-feedback" data-copy-feedback aria-live="polite"></div></article>
+    <aside class="panel report-pending"><span class="eyebrow">PRÓXIMA EQUIPE</span><h2>Lista de pendências</h2>@if (Model.ListaPendencias.Count == 0) { <p class="all-clear">✓ Nenhuma pendência.</p> } else { <ul>@foreach (var item in Model.ListaPendencias) { <li>@item</li> }</ul> }</aside>
+</section>
+
+<section class="panel dashboard-summary"><div class="panel-header"><div><span class="eyebrow">CONSOLIDADO OPERACIONAL</span><h2>Resumo por agência</h2></div></div><div class="table-responsive"><table class="data-table dashboard-table"><thead><tr><th>Agência</th><th>Total</th><th>Delegacia</th><th>FNZ VTR</th><th>Não localizada</th><th>Não houve violência</th><th>Duplicada</th><th>Sem recurso</th><th>Cancelada</th><th>Endereço incorreto</th><th>Não cabível</th><th>Não classificado</th><th>Teste VF</th></tr></thead><tbody>@foreach (var item in Model.Agencias) { <tr><td><strong>@item.Name</strong></td><td>@item.Total</td><td>@item.Delegacia</td><td>@item.FinalizadaVtr</td><td>@item.NaoLocalizadas</td><td>@item.NaoHouveViolencia</td><td>@item.Duplicadas</td><td>@item.SemRecurso</td><td>@item.Canceladas</td><td>@item.EnderecoIncorreto</td><td>@item.NaoCabivel</td><td>@item.NaoClassificado</td><td>@item.TestesVivaFlor</td></tr> }</tbody></table></div></section>

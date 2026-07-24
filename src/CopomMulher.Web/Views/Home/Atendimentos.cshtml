@@ -1,0 +1,37 @@
+@model InterventionDashboardViewModel
+@{
+    ViewData["Title"] = "Atendimentos COPOM Mulher";
+    var maxCity = Math.Max(1, Model.Cidades.Count == 0 ? 1 : Model.Cidades.Max(x => x.Total));
+    var maxBpm = Math.Max(1, Model.Bpms.Count == 0 ? 1 : Model.Bpms.Max(x => x.Total));
+}
+<nav class="dashboard-switch intervention-switch" aria-label="Alternar dashboards"><a asp-action="Index">📊 Acompanhamento Operacional</a><a class="active" asp-action="Atendimentos">👩‍✈️ Atendimentos COPOM Mulher</a></nav>
+<section class="dashboard-hero intervention-hero"><div><span class="eyebrow">👩‍✈️ ATENDIMENTOS DO COPOM MULHER – SOMENTE OCORRÊNCIAS COM INTERVENÇÃO</span><h1>Dashboard de Atendimentos Especializados</h1><p>Contatos, orientações, acolhimentos e intervenções diretas realizados pelo COPOM Mulher.</p></div><div class="current-team"><span>Universo</span><strong>@Model.Total.ToString("N0") intervenções</strong></div></section>
+
+<section class="panel dashboard-filters intervention-filters"><form method="get">
+    <div class="field"><label for="dataInicial">Data inicial</label><input id="dataInicial" name="dataInicial" type="date" value="@Model.DataInicial"></div>
+    <div class="field"><label for="dataFinal">Data final</label><input id="dataFinal" name="dataFinal" type="date" value="@Model.DataFinal"></div>
+    <div class="field"><label for="equipe">Equipe</label><select id="equipe" name="equipe"><option value="">Todas</option>@foreach(var team in FormCatalogs.Equipes.Keys){<option value="@team" selected="@(Model.Equipe == team)">Equipe @team</option>}</select></div>
+    <div class="field"><label for="resultado">Resultado</label><select id="resultado" name="resultado"><option value="">Todos</option>@foreach(var option in FormCatalogs.Intervencoes){<option value="@option.Key" selected="@(Model.Resultado == option.Key)">@option.Value</option>}</select></div>
+    <div class="field"><label for="cidade">Cidade</label><select id="cidade" name="cidade"><option value="">Todas</option>@foreach(var ra in FormCatalogs.RegioesAdministrativas){<option value="@ra" selected="@(Model.Cidade == ra)">@ra</option>}</select></div>
+    <div class="field"><label for="bpm">BPM</label><input id="bpm" name="bpm" value="@Model.Bpm" placeholder="Ex.: 11º BPM"></div>
+    <div class="field"><label for="acionamento">Acionamento</label><select id="acionamento" name="acionamento"><option value="">Todos</option>@foreach(var item in FormCatalogs.Acionamentos){<option value="@item" selected="@(Model.Acionamento == item)">@item</option>}</select></div>
+    <div class="field"><label for="formaViolencia">Forma de violência</label><input id="formaViolencia" name="formaViolencia" value="@Model.FormaViolencia"></div>
+    <div class="field"><label for="statusFormulario">Formulário</label><select id="statusFormulario" name="statusFormulario"><option value="">Todos</option><option value="SIM" selected="@(Model.StatusFormulario == "SIM")">Preenchido</option><option value="PENDENTE" selected="@(Model.StatusFormulario == "PENDENTE")">Pendente</option></select></div>
+    <button class="btn btn-primary" type="submit">Filtrar atendimentos</button><a class="btn btn-ghost" asp-action="Atendimentos">Limpar</a>
+</form></section>
+
+<section class="dashboard-kpis intervention-kpis" aria-label="Indicadores de intervenção">
+    <article class="dashboard-kpi total"><span>Total iniciado</span><strong>@Model.Total.ToString("N0")</strong><small>REV + NREV + AVER</small></article>
+    <article class="dashboard-kpi completed"><span>Concluídas</span><strong>@Model.Concluidas.ToString("N0")</strong><small>formalização completa</small></article>
+    <article class="dashboard-kpi pending"><span>Em formalização</span><strong>@Model.Iniciadas.ToString("N0")</strong><small>intervenções iniciadas</small></article>
+    <article class="dashboard-kpi reversed"><span>Revertidas</span><strong>@Model.Revertidas.ToString("N0")</strong><small>registro após intervenção</small></article>
+    <article class="dashboard-kpi not-reversed"><span>Não revertidas</span><strong>@Model.NaoRevertidas.ToString("N0")</strong><small>não houve registro</small></article>
+    <article class="dashboard-kpi checked"><span>Averiguadas</span><strong>@Model.Averiguadas.ToString("N0")</strong><small>sem violência constatada</small></article>
+    <article class="dashboard-kpi rate"><span>Taxa de reversão</span><strong>@Model.TaxaReversao.ToString("N2")%</strong><small>REV ÷ (REV + NREV)</small></article>
+    <article class="dashboard-kpi pending"><span>Registros pendentes</span><strong>@Model.RegistrosPendentes.ToString("N0")</strong><small>@Model.FormulariosCompletosPendentes formulário(s) · @Model.AveriguacoesPendentes averiguação(ões)</small></article>
+</section>
+
+<section class="dashboard-chart-grid"><article class="panel chart-card"><div class="chart-title"><div><span class="eyebrow">INTERVENÇÕES</span><h2>Por cidade</h2></div></div><div class="bar-chart city-chart">@foreach(var item in Model.Cidades){var percent=item.Total*100d/maxCity;<div class="bar-row"><span>@item.Name</span><div class="bar-track"><i style="width:@percent.ToString("0.##",System.Globalization.CultureInfo.InvariantCulture)%"></i></div><strong>@item.Total</strong></div>}</div></article>
+<article class="panel chart-card"><div class="chart-title"><div><span class="eyebrow">INTERVENÇÕES</span><h2>Por BPM</h2></div></div><div class="bar-chart city-chart">@foreach(var item in Model.Bpms){var percent=item.Total*100d/maxBpm;<div class="bar-row"><span>@item.Name</span><div class="bar-track"><i style="width:@percent.ToString("0.##",System.Globalization.CultureInfo.InvariantCulture)%"></i></div><strong>@item.Total</strong></div>}</div></article></section>
+
+<section class="panel dashboard-summary"><div class="panel-header"><div><span class="eyebrow">ATENDIMENTOS</span><h2>Intervenções recentes</h2></div><a asp-controller="Ocorrencias" asp-action="Index">Abrir monitoramento →</a></div><div class="table-responsive"><table class="data-table"><thead><tr><th>Ocorrência</th><th>Data/hora</th><th>Cidade</th><th>BPM</th><th>Intervenção</th><th>Status da intervenção</th><th>Formalização</th><th>Responsável</th></tr></thead><tbody>@foreach(var item in Model.Recentes){<tr><td><strong>@item.NumeroOcorrencia</strong></td><td>@item.InterventionAt</td><td>@item.Cidade</td><td>@item.Bpm</td><td>@FormCatalogs.Intervencoes.GetValueOrDefault(item.InterventionCode,item.InterventionCode)</td><td>@item.InterventionStatus</td><td>@item.InterventionFormStatus</td><td>@item.InterventionResponsible</td></tr>}</tbody></table></div></section>

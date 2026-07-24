@@ -1,0 +1,41 @@
+@{ ViewData["Title"] = "Importar planilhas"; var result = ViewBag.Result as ImportResult; }
+<section class="page-heading compact">
+    <div><span class="eyebrow">ADMINISTRAÇÃO</span><h1>Importar bancos de dados</h1>
+    <p>Cada planilha é armazenada no banco correspondente, sem misturar monitoramento e atendimento.</p></div>
+</section>
+<div class="import-layout">
+    <section class="panel import-card">
+        <div class="upload-icon">⇩</div><h2>Selecionar planilha</h2>
+        <p>Escolha o tipo correto antes de enviar o arquivo .xlsx. A assinatura SHA-256 impede a reimportação do mesmo arquivo.</p>
+        <form asp-action="Importar" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="All" class="validation-summary"></div>
+            <label for="tipoBanco">Banco de destino</label>
+            <select id="tipoBanco" name="tipoBanco" class="form-select" required>
+                <option value="monitoramento">Monitoramento — BANCO DE DADOS MONITORAMENTO COPOM MULHER</option>
+                <option value="atendimento">Atendimentos — BANCO DE DADOS DO ATENDIMENTO COPOM MULHER</option>
+            </select>
+            <label class="file-drop"><input type="file" name="arquivo" accept=".xlsx" required />
+                <span><strong>Clique para escolher</strong> ou arraste o arquivo .xlsx</span><small>Limite de 30 MB</small>
+            </label>
+            <button type="submit" class="btn btn-primary w-100">Importar para o banco selecionado</button>
+        </form>
+    </section>
+    <aside class="panel import-info"><span class="eyebrow">BANCOS SEPARADOS</span><h2>Como os dados são organizados</h2>
+        <ol>
+            <li>Monitoramento alimenta a tabela de ocorrências e suas abas de arquivo.</li>
+            <li>Atendimentos alimenta o histórico completo dos formulários.</li>
+            <li>CPF, telefones e números de ocorrência permanecem como texto.</li>
+            <li>Cada lote fica registrado para auditoria.</li>
+        </ol>
+    </aside>
+</div>
+@if (result is not null)
+{
+    <section class="panel import-result"><div class="result-icon">✓</div><div>
+        <span class="eyebrow">RESULTADO DA CARGA</span><h2>@result.Message</h2>
+        <div class="result-numbers"><span><strong>@result.Read</strong> lidas</span>
+            <span><strong>@result.Imported</strong> importadas</span>
+            <span><strong>@result.Skipped</strong> ignoradas</span>
+            <span><strong>@result.Errors</strong> erros</span></div>
+    </div></section>
+}

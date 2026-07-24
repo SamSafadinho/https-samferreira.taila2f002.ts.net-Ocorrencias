@@ -1,0 +1,21 @@
+@model OccurrenceEditViewModel
+@{ ViewData["Title"] = string.IsNullOrWhiteSpace(Model.Id) ? "Nova ocorrência" : "Editar ocorrência"; }
+<section class="page-heading compact"><div><span class="eyebrow">MONITORAMENTO</span><h1>@ViewData["Title"]</h1><p>Preencha os dados conforme o acionamento recebido pelo COPOM Mulher.</p></div><a class="btn btn-ghost" asp-action="Index">← Voltar</a></section>
+<form asp-action="Salvar" method="post" class="form-page">
+    <input asp-for="Id" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+    <section class="form-section"><div class="section-number">01</div><div class="section-body"><h2>Identificação da ocorrência</h2><p>Dados principais usados na busca e no acompanhamento.</p>
+        <div class="form-grid cols-4">
+            <div class="field"><label asp-for="Acionamento"></label><select asp-for="Acionamento" asp-items="@(new SelectList(FormCatalogs.Acionamentos))"></select><span asp-validation-for="Acionamento"></span></div>
+            <div class="field span-2"><label asp-for="FormaViolencia"></label><input asp-for="FormaViolencia" /><span asp-validation-for="FormaViolencia"></span></div>
+            <div class="field"><label asp-for="NumeroOcorrencia"></label><input asp-for="NumeroOcorrencia" /><span asp-validation-for="NumeroOcorrencia"></span></div>
+            <div class="field"><label asp-for="DataOcorrencia"></label><input asp-for="DataOcorrencia" /></div><div class="field"><label asp-for="HoraOcorrencia"></label><input asp-for="HoraOcorrencia" /></div><div class="field"><label asp-for="Bpm"></label><input asp-for="Bpm" /></div><div class="field"><label asp-for="Mesa"></label><input asp-for="Mesa" /></div>
+        </div></div>
+    </section>
+    <section class="form-section"><div class="section-number">02</div><div class="section-body"><h2>Local e atendimento</h2><p>Unidade, cidade, viatura e encaminhamento.</p>
+        <div class="form-grid cols-2"><div class="field"><label asp-for="Cidade"></label><select asp-for="Cidade"><option value="">Selecione...</option>@foreach(var ra in FormCatalogs.RegioesAdministrativas){<option value="@ra">@ra</option>}</select></div><div class="field"><label asp-for="ViaturaComandante"></label><input asp-for="ViaturaComandante" /></div><div class="field"><label asp-for="OrigemEncaminhamento"></label><input asp-for="OrigemEncaminhamento" /></div><div class="field"><label asp-for="EquipePendente"></label><input asp-for="EquipePendente" /></div></div></div>
+    </section>
+    <section class="form-section"><div class="section-number">03</div><div class="section-body"><h2>Complementos da planilha</h2><p>Campos correspondentes às colunas finais da planilha de acompanhamento.</p><div class="form-grid cols-2"><div class="field"><label asp-for="NumeroOcorrenciaDuplicada"></label><input asp-for="NumeroOcorrenciaDuplicada" /></div><div class="field"><label asp-for="NumeroOcorrenciaDuplicada2"></label><input asp-for="NumeroOcorrenciaDuplicada2" /></div><div class="field span-2"><label asp-for="Observacao"></label><textarea asp-for="Observacao" rows="3"></textarea></div></div></div></section>
+    <div class="form-actions"><a class="btn btn-ghost" asp-action="Index">Cancelar</a><button class="btn btn-primary" type="submit">Salvar ocorrência</button></div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

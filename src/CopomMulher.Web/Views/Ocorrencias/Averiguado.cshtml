@@ -1,0 +1,25 @@
+@model AveriguadoInterventionViewModel
+@{ ViewData["Title"] = "Averiguado pelo COPOM Mulher"; }
+<section class="page-heading compact">
+    <div><span class="eyebrow">INTERVENÇÃO ESPECIALIZADA</span><h1>Averiguado pelo COPOM Mulher</h1><p>Registre o contato realizado e a razão pela qual não foi constatada violência doméstica.</p></div>
+    <a class="btn btn-ghost" asp-action="Index">← Voltar</a>
+</section>
+<div class="result-alert intervention-purple"><span>✓</span><div><strong>Formulário simplificado obrigatório</strong><p>A ocorrência permanecerá pendente e impedirá o fechamento do relatório até que esta observação seja salva.</p></div></div>
+<form asp-action="Averiguado" method="post" class="form-page" data-unsaved-form>
+    <input asp-for="OccurrenceId" type="hidden" />
+    <input asp-for="NumeroOcorrencia" type="hidden" />
+    <input asp-for="DataHora" type="hidden" />
+    <input asp-for="Cidade" type="hidden" />
+    <input asp-for="Viatura" type="hidden" />
+    <input asp-for="FormaViolencia" type="hidden" />
+    <input asp-for="Equipe" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+    <section class="form-section"><div class="section-number">01</div><div class="section-body"><h2>Dados-base da ocorrência</h2>
+        <dl class="intervention-base-data"><div><dt>Nº ocorrência</dt><dd>@Model.NumeroOcorrencia</dd></div><div><dt>Data/hora</dt><dd>@Model.DataHora</dd></div><div><dt>Cidade</dt><dd>@Model.Cidade</dd></div><div><dt>Viatura</dt><dd>@Model.Viatura</dd></div><div><dt>Forma da violência</dt><dd>@Model.FormaViolencia</dd></div><div><dt>Equipe</dt><dd>@Model.Equipe</dd></div></dl>
+    </div></section>
+    <section class="form-section"><div class="section-number">02</div><div class="section-body"><h2>Relato da intervenção</h2><p>Descreva resumidamente o contato realizado e o motivo pelo qual não foi constatada violência.</p>
+        <div class="field"><label asp-for="InterventionObservation"></label><textarea asp-for="InterventionObservation" rows="7" maxlength="4000" autofocus></textarea><span asp-validation-for="InterventionObservation"></span></div>
+    </div></section>
+    <div class="form-actions"><a class="btn btn-ghost" asp-action="Index">Cancelar</a><button class="btn btn-primary" type="submit">Salvar intervenção averiguada</button></div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

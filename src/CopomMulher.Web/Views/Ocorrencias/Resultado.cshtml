@@ -1,0 +1,60 @@
+@model DomesticViolenceFormViewModel
+@{ ViewData["Title"] = "Formulário de violência doméstica"; }
+<section class="page-heading compact">
+    <div><span class="eyebrow">INTERVENÇÃO · @Model.ResultadoMonitoramento</span><h1>Formulário de violência doméstica</h1><p>Ocorrência CAD <strong>@Model.NumeroOcorrenciaCad</strong>. A intervenção foi marcada como pendente e será concluída após o salvamento.</p></div>
+    <a class="btn btn-ghost" asp-action="Index">← Cancelar</a>
+</section>
+<div class="result-alert"><span>!</span><div><strong>Formulário pendente</strong><p>Se você sair sem salvar, a intervenção permanecerá sinalizada para correção antes do fechamento do relatório.</p></div></div>
+<form asp-action="Resultado" method="post" class="form-page long-form" data-unsaved-form>
+    <input asp-for="OccurrenceId" type="hidden" /><input asp-for="InterventionCode" type="hidden" /><input asp-for="ResultadoMonitoramento" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+    <section class="form-section"><div class="section-number">01</div><div class="section-body"><h2>Dados da vítima</h2><p>Campos identificáveis são protegidos e não aparecem na grade de monitoramento.</p>
+        <div class="form-grid cols-3">
+            <div class="field span-2"><label asp-for="NomeVitima"></label><input asp-for="NomeVitima" /><span asp-validation-for="NomeVitima"></span></div>
+            <div class="field"><label asp-for="CpfVitima"></label><input asp-for="CpfVitima" inputmode="numeric" data-mask="cpf" /></div>
+            <div class="field span-2"><label asp-for="EnderecoVitima"></label><input asp-for="EnderecoVitima" /></div>
+            <div class="field"><label asp-for="PontoReferencia"></label><input asp-for="PontoReferencia" /><span asp-validation-for="PontoReferencia"></span></div>
+            <div class="field"><label asp-for="DataNascimentoVitima"></label><input asp-for="DataNascimentoVitima" /></div>
+            <div class="field"><label asp-for="GenitoraVitima"></label><input asp-for="GenitoraVitima" /></div>
+            <div class="field"><label asp-for="TelefoneVitima"></label><input asp-for="TelefoneVitima" inputmode="tel" /></div>
+            <div class="field"><label asp-for="TelefoneVitimaSecundario"></label><input asp-for="TelefoneVitimaSecundario" inputmode="tel" /></div>
+        </div></div>
+    </section>
+
+    <section class="form-section"><div class="section-number">02</div><div class="section-body"><h2>Dados do denunciante</h2>
+        <div class="form-grid cols-3"><div class="field"><label asp-for="NomeDenunciante"></label><input asp-for="NomeDenunciante" /></div><div class="field"><label asp-for="TelefoneDenunciante"></label><input asp-for="TelefoneDenunciante" inputmode="tel" /></div><div class="field"><label asp-for="EnderecoDenunciante"></label><input asp-for="EnderecoDenunciante" /></div></div></div>
+    </section>
+
+    <section class="form-section"><div class="section-number">03</div><div class="section-body"><h2>Dados da ocorrência</h2>
+        <div class="form-grid cols-3">
+            <div class="field"><label asp-for="NumeroOcorrenciaCad"></label><input asp-for="NumeroOcorrenciaCad" /><span asp-validation-for="NumeroOcorrenciaCad"></span></div>
+            <div class="field"><label asp-for="DataHoraOcorrencia"></label><input asp-for="DataHoraOcorrencia" asp-format="{0:yyyy-MM-ddTHH:mm}" /><span asp-validation-for="DataHoraOcorrencia"></span></div>
+            <div class="field"><label asp-for="RegiaoAdministrativa"></label><select asp-for="RegiaoAdministrativa"><option value="">Selecione...</option>@foreach(var item in FormCatalogs.RegioesAdministrativas){<option value="@item">@item</option>}</select><span asp-validation-for="RegiaoAdministrativa"></span></div>
+            <div class="field"><label asp-for="TipoAmeacaAgressao"></label><select asp-for="TipoAmeacaAgressao"><option value="">Selecione...</option>@foreach(var item in FormCatalogs.TiposAgressao){<option value="@item">@item</option>}</select><span asp-validation-for="TipoAmeacaAgressao"></span></div>
+            <div class="field span-2"><label asp-for="RegistroBo"></label><select asp-for="RegistroBo"><option value="">Selecione...</option>@foreach(var item in FormCatalogs.RegistrosBo){<option value="@item">@item</option>}</select><span asp-validation-for="RegistroBo"></span></div>
+            <div class="field span-3"><label asp-for="HistoricoOcorrencia"></label><textarea asp-for="HistoricoOcorrencia" rows="6" maxlength="12000"></textarea><span asp-validation-for="HistoricoOcorrencia"></span></div>
+        </div></div>
+    </section>
+
+    <section class="form-section"><div class="section-number">04</div><div class="section-body"><h2>Dados do agressor</h2>
+        <div class="form-grid cols-3">
+            <div class="field"><label asp-for="NomeAgressor"></label><input asp-for="NomeAgressor" /></div><div class="field"><label asp-for="EnderecoAgressor"></label><input asp-for="EnderecoAgressor" /></div>
+            <div class="field"><label asp-for="FaixaIdadeAgressor"></label><select asp-for="FaixaIdadeAgressor"><option value="">Selecione...</option>@foreach(var item in FormCatalogs.FaixasIdade){<option value="@item">@item</option>}</select></div>
+            <div class="field"><label asp-for="ParentescoAgressorVitima"></label><select asp-for="ParentescoAgressorVitima"><option value="">Selecione...</option>@foreach(var item in FormCatalogs.Parentescos){<option value="@item">@item</option>}</select><span asp-validation-for="ParentescoAgressorVitima"></span></div>
+            <fieldset class="field span-2 checkbox-field"><legend>Agressor possui algum envolvimento com</legend><div class="checkbox-grid">@foreach(var item in FormCatalogs.Envolvimentos){<label><input type="checkbox" name="EnvolvimentosAgressor" value="@item" checked="@(Model.EnvolvimentosAgressor.Contains(item))" /> <span>@item</span></label>}</div></fieldset>
+            <div class="field span-3"><label asp-for="OutroEnvolvimento"></label><input asp-for="OutroEnvolvimento" /></div>
+        </div></div>
+    </section>
+
+    <section class="form-section"><div class="section-number">05</div><div class="section-body"><h2>Atendimento e desfecho</h2>
+        <div class="form-grid cols-3">
+            <div class="field"><label asp-for="ComandanteViatura"></label><input asp-for="ComandanteViatura" /></div>
+            <div class="field"><label asp-for="ResponsavelAtendimento"></label><select asp-for="ResponsavelAtendimento"><option value="">Selecione...</option>@foreach(var item in FormCatalogs.Responsaveis){<option value="@item">@item</option>}</select><span asp-validation-for="ResponsavelAtendimento"></span></div>
+            <div class="field"><label asp-for="Desfecho"></label><select asp-for="Desfecho"><option value="">Selecione...</option>@foreach(var item in FormCatalogs.Desfechos){<option value="@item">@item</option>}</select><span asp-validation-for="Desfecho"></span></div>
+            <div class="field span-3"><label asp-for="InterventionObservation"></label><textarea asp-for="InterventionObservation" rows="3" placeholder="Registre observações relevantes sobre o contato e a intervenção realizada."></textarea></div>
+        </div></div>
+    </section>
+    <div class="form-actions sticky-actions"><div><strong>Resultado: @Model.ResultadoMonitoramento</strong><small>Ocorrência @Model.NumeroOcorrenciaCad</small></div><a class="btn btn-ghost" asp-action="Index">Cancelar</a><button class="btn btn-primary" type="submit">Salvar formulário e finalizar</button></div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,100 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var maxAgency = Math.Max(1, Model.Agencias.Max(x => x.Total));
+    var maxCity = Math.Max(1, Model.Cidades.Count == 0 ? 1 : Model.Cidades.Max(x => x.Total));
+    var maxBpm = Math.Max(1, Model.Bpms.Count == 0 ? 1 : Model.Bpms.Max(x => x.Total));
+}
+
+<nav class="dashboard-switch" aria-label="Alternar dashboards"><a class="active" asp-action="Index">📊 Acompanhamento Operacional</a><a asp-action="Atendimentos">👩‍✈️ Atendimentos COPOM Mulher</a></nav>
+<section class="dashboard-hero operational-hero">
+    <div><span class="eyebrow">📊 ACOMPANHAMENTO OPERACIONAL – TODAS AS OCORRÊNCIAS</span><h1>Dashboard Operacional</h1><p>Controle geral das ocorrências registradas, despachadas, pendentes, concluídas e arquivadas.</p></div>
+    <div class="current-team"><span>Equipe atual</span><strong>@Model.EquipeAtual</strong></div>
+</section>
+
+<section class="panel dashboard-filters">
+    <form method="get">
+        <div class="field"><label for="dataInicial">Data inicial</label><input id="dataInicial" name="dataInicial" type="date" value="@Model.DataInicial"></div>
+        <div class="field"><label for="dataFinal">Data final</label><input id="dataFinal" name="dataFinal" type="date" value="@Model.DataFinal"></div>
+        <div class="field"><label for="equipe">Equipe</label><select id="equipe" name="equipe"><option value="">Todas</option>@foreach (var team in FormCatalogs.Equipes.Keys) { <option value="@team" selected="@(Model.EquipeFiltro == team)">Equipe @team</option> }</select></div>
+        <button class="btn btn-primary" type="submit">Filtrar painel</button>
+        <a class="btn btn-ghost" asp-action="Index">Limpar</a>
+    </form>
+</section>
+@if (User.IsInRole("Admin") || User.IsInRole("Administrador") || User.IsInRole("Supervisor"))
+{
+    <section class="panel shift-panel">
+        <div><span class="eyebrow">TURNO ATUAL</span><h2>@Model.EquipeAtual</h2><p>O painel usa somente o turno aberto, nunca a equipe do relatório anterior.</p></div>
+        @if (!Model.TurnoAberto)
+        {
+            <form asp-action="IniciarTurno" method="post">
+                <div class="field"><label for="turnoEquipe">Equipe</label><select id="turnoEquipe" name="Equipe" required><option value="">Selecione...</option>@foreach (var team in FormCatalogs.Equipes.Keys) { <option value="@team">Equipe @team</option> }</select></div>
+                <button class="btn btn-primary" type="submit">Iniciar turno</button>
+            </form>
+        }
+    </section>
+}
+
+<section class="dashboard-kpis" aria-label="Indicadores principais">
+    <article class="dashboard-kpi total"><span>Volumetria total</span><strong>@Model.Total.ToString("N0")</strong><small>registros no período</small></article>
+    <article class="dashboard-kpi completed"><span>Concluídas</span><strong>@Model.Concluidas.ToString("N0")</strong><small>atendimentos finalizados</small></article>
+    <article class="dashboard-kpi pending"><span>Pendentes</span><strong>@Model.Pendentes.ToString("N0")</strong><small>aguardando tratamento</small></article>
+    <article class="dashboard-kpi forms"><span>Arquivadas</span><strong>@Model.Arquivadas.ToString("N0")</strong><small>registros históricos</small></article>
+    <article class="dashboard-kpi forms"><span>Formulários</span><strong>@Model.Formularios.ToString("N0")</strong><small>no período e equipe filtrados</small></article>
+    <article class="dashboard-kpi reversed"><span>Tempo médio</span><strong>@Model.TempoMedioMinutos.ToString("N0") min</strong><small>estimativa até conclusão</small></article>
+    <article class="dashboard-kpi pending"><span>Atrasos +2h</span><strong>@Model.AtrasadasDuasHoras.ToString("N0")</strong><small>pendências em atenção</small></article>
+    <article class="dashboard-kpi not-reversed"><span>Atrasos +4h</span><strong>@Model.AtrasadasQuatroHoras.ToString("N0")</strong><small>pendências críticas</small></article>
+</section>
+
+<section class="dashboard-chart-grid">
+    <article class="panel chart-card">
+        <div class="chart-title"><div><span class="eyebrow">DISTRIBUIÇÃO</span><h2>Ocorrências por agência</h2></div><span>@Model.Total.ToString("N0") registros</span></div>
+        <div class="bar-chart agency-chart">
+            @foreach (var agency in Model.Agencias)
+            {
+                var percent = agency.Total * 100d / maxAgency;
+                <div class="bar-row"><span>@agency.Name</span><div class="bar-track"><i style="width:@percent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></i></div><strong>@agency.Total</strong></div>
+            }
+        </div>
+    </article>
+    <article class="panel chart-card">
+        <div class="chart-title"><div><span class="eyebrow">TOP 10</span><h2>Ocorrências por cidade</h2></div><span>maior volume</span></div>
+        <div class="bar-chart city-chart">
+            @foreach (var city in Model.Cidades)
+            {
+                var percent = city.Total * 100d / maxCity;
+                <div class="bar-row"><span title="@city.Name">@city.Name</span><div class="bar-track"><i style="width:@percent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></i></div><strong>@city.Total</strong></div>
+            }
+        </div>
+    </article>
+    <article class="panel chart-card">
+        <div class="chart-title"><div><span class="eyebrow">DISTRIBUIÇÃO</span><h2>Ocorrências por BPM</h2></div><span>top 10</span></div>
+        <div class="bar-chart city-chart">
+            @foreach (var bpm in Model.Bpms)
+            {
+                var percent = bpm.Total * 100d / maxBpm;
+                <div class="bar-row"><span title="@bpm.Name">@bpm.Name</span><div class="bar-track"><i style="width:@percent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></i></div><strong>@bpm.Total</strong></div>
+            }
+        </div>
+    </article>
+</section>
+
+<section class="panel dashboard-summary">
+    <div class="panel-header"><div><span class="eyebrow">DETALHAMENTO</span><h2>Resumo por agência</h2></div><a asp-controller="Ocorrencias" asp-action="Index">Abrir monitoramento →</a></div>
+    <div class="table-responsive"><table class="data-table dashboard-table"><thead><tr><th>Agência</th><th>Total</th><th>Pendentes</th><th>Delegacia</th><th>FNZ VTR</th><th>Não localizada</th><th>Não houve violência</th><th>Duplicada</th><th>Sem recurso</th><th>Cancelada</th><th>Endereço incorreto</th><th>Não cabível</th><th>Não classificado</th><th>Teste VF</th></tr></thead><tbody>
+    @foreach (var item in Model.Agencias)
+    {
+        <tr><td><strong>@item.Name</strong></td><td>@item.Total</td><td>@item.Pendentes</td><td>@item.Delegacia</td><td>@item.FinalizadaVtr</td><td>@item.NaoLocalizadas</td><td>@item.NaoHouveViolencia</td><td>@item.Duplicadas</td><td>@item.SemRecurso</td><td>@item.Canceladas</td><td>@item.EnderecoIncorreto</td><td>@item.NaoCabivel</td><td>@item.NaoClassificado</td><td>@item.TestesVivaFlor</td></tr>
+    }
+    </tbody></table></div>
+</section>
+
+<section class="panel recent-dashboard">
+    <div class="panel-header"><div><span class="eyebrow">ATUALIZAÇÕES</span><h2>Ocorrências recentes</h2></div><a asp-controller="Historico" asp-action="Index">Consultar histórico →</a></div>
+    <div class="table-responsive"><table class="data-table"><thead><tr><th>Ocorrência</th><th>Data/Hora</th><th>BPM · Mesa</th><th>Cidade</th><th>Encaminhamento</th><th>Status</th></tr></thead><tbody>
+    @foreach (var item in Model.Recentes)
+    {
+        <tr><td><strong>@item.NumeroOcorrencia</strong><small>@item.Acionamento</small></td><td>@item.DataOcorrencia<br><small>@item.HoraOcorrencia</small></td><td>@item.Bpm<br><small>Mesa @item.Mesa</small></td><td>@item.Cidade</td><td class="wrap">@item.OrigemEncaminhamento</td><td><span class="status-badge @item.Status.ToLowerInvariant().Replace(" ", "-")">@item.Status</span></td></tr>
+    }
+    </tbody></table></div>
+</section>

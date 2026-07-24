@@ -1,0 +1,87 @@
+@model LoginViewModel
+
+@{
+    ViewData["Title"] = "Entrar";
+}
+
+<div class="login-page">
+    <section class="login-visual">
+        <div class="visual-content">
+            <div class="login-brand">
+                <div class="brand-mark">CM</div>
+                <div class="brand-text">
+                    <strong>COPOM</strong>
+                    <small>MULHER</small>
+                </div>
+            </div>
+
+            <div class="visual-showcase">
+                <div class="visual-copy">
+                    <span class="eyebrow light">CENTRO DE OPERAÇÕES</span>
+                    <h1>Acolhimento que protege.<br>Resposta que transforma.</h1>
+                    <p>Tecnologia, informação segura e atendimento especializado para mulheres.</p>
+                </div>
+
+                <figure class="login-photo-card">
+                    <img src="~/images/copom-mulher-atendimento.png"
+                         alt="Equipe do COPOM Mulher realizando atendimento especializado por telefone">
+                    <figcaption><span aria-hidden="true">●</span> Atendimento integrado e humanizado</figcaption>
+                </figure>
+            </div>
+
+            <div class="footer-meta">
+                <span class="security-pulse" aria-hidden="true"></span>
+                <span>Ambiente protegido</span>
+                <span class="footer-separator">•</span>
+                <span>Acesso auditado</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="login-form-wrap">
+        <div class="form-container">
+            <form asp-action="Entrar" method="post" class="login-form" novalidate>
+                <input asp-for="ReturnUrl" type="hidden">
+
+                <div class="form-header">
+                    <div class="welcome-icon" aria-hidden="true"><span>CM</span></div>
+                    <span class="eyebrow">ACESSO AO SISTEMA</span>
+                    <h2>Bem-vindo(a)</h2>
+                    <p>Entre com suas credenciais para acessar o monitoramento.</p>
+                </div>
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger text-center mb-4" role="alert"></div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="UserName" class="form-label">Usuário</label>
+                    <div class="input-icon-wrapper">
+                        <span class="icon user-icon" aria-hidden="true"></span>
+                        <input asp-for="UserName" class="form-control" autocomplete="username" placeholder="Digite seu usuário" autofocus>
+                    </div>
+                    <span asp-validation-for="UserName" class="invalid-feedback d-block"></span>
+                </div>
+
+                <div class="form-group mb-4">
+                    <label asp-for="Password" class="form-label">Senha</label>
+                    <div class="input-icon-wrapper">
+                        <span class="icon lock-icon" aria-hidden="true"></span>
+                        <input asp-for="Password" class="form-control" type="password" autocomplete="current-password" placeholder="••••••••">
+                    </div>
+                    <span asp-validation-for="Password" class="invalid-feedback d-block"></span>
+                </div>
+
+                <button class="btn btn-primary btn-submit w-100 mb-4" type="submit">
+                    <span>Entrar com segurança</span>
+                    <span class="button-arrow" aria-hidden="true">→</span>
+                </button>
+
+                <div class="secure-note"><span aria-hidden="true">✓</span> Seus dados de acesso são transmitidos em ambiente local protegido.</div>
+
+            </form>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial">
+}

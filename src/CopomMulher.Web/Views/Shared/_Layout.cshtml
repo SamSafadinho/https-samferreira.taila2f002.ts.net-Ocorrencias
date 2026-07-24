@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Sistema de monitoramento de ocorrências do COPOM Mulher" />
+    <title>@ViewData["Title"] · COPOM Mulher</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="@(User.Identity?.IsAuthenticated == true ? "app-shell" : "login-shell")">
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" asp-controller="Home" asp-action="Index">
+            <span class="brand-mark">CM</span><span><strong>COPOM</strong><small>MULHER</small></span>
+        </a>
+        <nav class="side-nav" aria-label="Navegação principal">
+            <a asp-controller="Home" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")"><span>▦</span> Visão geral</a>
+            <a asp-controller="Home" asp-action="Atendimentos" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Atendimentos" ? "active" : "")"><span>◉</span> Atendimentos COPOM</a>
+            <a asp-controller="Ocorrencias" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Ocorrencias" ? "active" : "")"><span>≡</span> Monitoramento</a>
+            @if (User.IsInRole("Admin") || User.IsInRole("Administrador") || User.IsInRole("Supervisor") || User.IsInRole("Operador"))
+            {
+                <a asp-controller="Ocorrencias" asp-action="Nova"><span>＋</span> Nova ocorrência</a>
+            }
+            <a asp-controller="Historico" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Historico" ? "active" : "")"><span>⌕</span> Consultar histórico</a>
+            @if (User.IsInRole("Admin") || User.IsInRole("Administrador"))
+            {
+                <a asp-controller="Administracao" asp-action="Importar" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Administracao" ? "active" : "")"><span>⇩</span> Importar planilha</a>
+            }
+        </nav>
+        <div class="sidebar-note"><span class="status-dot"></span><div><strong>Sistema local</strong><small>Banco protegido no servidor</small></div></div>
+    </aside>
+    <div class="app-main">
+        <header class="topbar">
+            <button class="menu-toggle" type="button" aria-label="Abrir menu" data-menu-toggle>☰</button>
+            <div class="topbar-title"><span>Centro de Operações</span><strong>@ViewData["Title"]</strong></div>
+            <div class="user-area">
+                <span class="user-avatar">@((User.FindFirst("display_name")?.Value ?? User.Identity.Name ?? "U")[0])</span>
+                <div><strong>@(User.FindFirst("display_name")?.Value ?? User.Identity.Name)</strong><small>@(User.FindFirst(ClaimTypes.Role)?.Value)</small></div>
+                <form asp-controller="Conta" asp-action="Sair" method="post"><button type="submit" class="btn-link-subtle">Sair</button></form>
+            </div>
+        </header>
+        <main class="content" role="main">
+            @if (TempData["Success"] is string success)
+            {
+                <div class="toast-message success" role="status">✓ @success</div>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <div class="toast-message error" role="alert">! @error</div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+}
+else
+{
+    <main role="main">@RenderBody()</main>
+}
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
